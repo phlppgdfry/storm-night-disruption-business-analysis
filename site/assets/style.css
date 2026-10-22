@@ -147,7 +147,11 @@ tr:last-child td { border-bottom: none; }
 .board-head .counts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: var(--muted); }
 .board-head .counts b { color: var(--text); }
 .board-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
-@media (max-width: 920px) { .board-grid { grid-template-columns: 1fr; } }
+@media (max-width: 920px) { .board-grid { grid-template-columns: minmax(0, 1fr); } }
+.board-grid > *, .board-grid .grid > * { min-width: 0; }
+.board-grid .grid { grid-template-columns: minmax(0, 1fr); }
+.facts dd { min-width: 0; overflow-wrap: anywhere; }
+.panel-b { overflow-wrap: anywhere; }
 .cap-table td { font-size: 14px; }
 .cap-table .bar { height: 8px; min-width: 70px; }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--border); align-items: center; }

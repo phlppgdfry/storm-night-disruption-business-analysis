@@ -64,3 +64,9 @@ Fifteen KPIs per night, linked to the goals in the [traceability model](../../mo
 - **A tornado** shows which single assumption moves the answer most — the list of things to verify first.
 
 Results: [results.md](results.md) · Business case: [business-case.md](business-case.md).
+
+## Execution reliability extension (2026-10-22)
+
+The original 44-assumption headline case assumes successful commits. `build-results.mjs` additionally publishes three execution scenarios on the same 200 seeds: healthy, degraded and severe. Inputs are explicit in `executionScenarios[].settings` in generated results.json. A separate deterministic random stream drives batch rejection and customer-contact selection; the freight remains paired with AS-IS. A rejected target batch leaves bookings unconfirmed and capacity untouched, waits the configured retry interval, then retries on the next planning round. Selected customers require contact before commit; the model charges contact duration and manual retry effort to service cost. It does not claim these probabilities are measured.
+
+Read the generated table for certainty gain, recovery hours, saving/event and NPV after execution problems. This extension models initial recovery contact, not the board's dynamic vessel-swap drill. It does not model correlated downtime, a staffed contact queue, timeout ambiguity or delivery reconciliation. Treat its results as sensitivity evidence to validate in a pilot.

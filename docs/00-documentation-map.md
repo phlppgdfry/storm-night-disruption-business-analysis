@@ -30,3 +30,7 @@
 | | | [Readiness](10-go-live/readiness.md) | Shadow mode, go/no-go, rollback, hypercare, communication, KB article |
 | 11 | Measure | [Benefits review](11-measure/benefits-review.md) | How the model's assumptions get replaced by measurements |
 | — | Thread | [Traceability](traceability.md) | Pull any thread from a voice to a test; what the build refuses |
+
+## Execution and vessel-swap drill
+
+[Approval vs commit, partial failure, retry, required customer contact and financial decision](10-go-live/execution-and-recovery.md). Try these controls in the recovery board; browser execution is a separate functional reference from the published 200-night simulation.

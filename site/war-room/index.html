@@ -96,7 +96,7 @@
         <div class="grid">
           <div class="panel" id="cap-panel">
             <div class="panel-h"><h2>Recovery sailings</h2><span class="small">used / free capacity</span></div>
-            <div class="table-wrap" style="border:0;border-radius:0"><table class="cap-table" id="cap-table"></table></div>
+            <div class="panel-b"><h3>Execution &amp; vessel-swap drill</h3><p class="small">Fictional booking batches: connected source/target sailings commit atomically. Independent groups can succeed separately. Failed batches send no confirmation. Capacity changes need duty-manager review and customer contact before corrections commit.</p><div class="form-row"><label>Sailing <select id="b-sailing"></select></label><label>Reefer plugs <input id="b-plugs" type="number" min="0" max="90" value="22" style="width:85px"></label><button class="btn small-btn" id="b-capacity" type="button">Apply capacity change</button></div><p><label><input id="b-failure" type="checkbox"> Simulate booking rejection for selected sailing</label></p><div class="form-row"><button class="btn small-btn" id="b-contact" type="button" disabled>Record customer contact for corrections</button><button class="btn small-btn" id="b-retry" type="button" disabled>Approve / retry execution</button></div><p id="b-execution" role="status" class="small"></p></div><div class="table-wrap" style="border:0;border-radius:0"><table class="cap-table" id="cap-table"></table></div>
           </div>
           <div class="panel" id="list-panel">
             <div class="filters" id="filters" role="group" aria-label="Filter units"></div>

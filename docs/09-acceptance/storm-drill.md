@@ -63,3 +63,7 @@ Waiting for a real storm to accept the system means finding defects at 2 a.m. wi
 Business acceptance **granted on condition** that F-5 and F-2 are fixed and re-tested in a short second drill (TW-29 vessel swap scenario only). The second drill passed: 6 reefers re-planned onto TW-31 and TW-33, all 6 escalated, customer service called the 4 customers before 18:30. Signed by the duty manager (S-04) for operations and the customer-service lead (S-03) for customer service; the PO (S-07) accepted the conditions.
 
 **Lesson for me as BA:** F-5 was in the gap between two rules I wrote — R-11 (stability) and the capacity attributes from D-03. I had tested each rule; I had not asked "what happens when the *input* to a confirmed decision changes?" That question is now in my refinement checklist, and the answer is R-16.
+
+## Execution and vessel-swap drill
+
+[Approval vs commit, partial failure, retry, required customer contact and financial decision](../10-go-live/execution-and-recovery.md). Try these controls in the recovery board; browser execution is a separate functional reference from the published 200-night simulation.

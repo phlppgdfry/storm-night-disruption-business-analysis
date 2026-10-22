@@ -113,9 +113,10 @@ export function buildPlan({ units, sailings, now, cutoffMin = 90, contractShare 
   };
 
   // R-11: units confirmed in an earlier round keep their sailing and their space —
-  // unless the sailing itself shrank (R-16, storm drill finding F-5): then the last confirmed no longer fit.
+  // R-16: earliest confirmation is protected first; booking receipt then unit ID break ties.
+  // Missing historical confirmation time falls back to booking receipt, never input order.
   const displaced = [];
-  for (const { unit, sailing } of confirmed) {
+  for (const { unit, sailing } of [...confirmed].sort((a,b)=>(a.confirmedAt ?? a.unit.bookedAt ?? 0)-(b.confirmedAt ?? b.unit.bookedAt ?? 0) || (a.unit.bookedAt ?? 0)-(b.unit.bookedAt ?? 0) || a.unit.id.localeCompare(b.unit.id))) {
     const s = byId.get(sailing);
     const fits = s && s.lm >= unit.lm && (!unit.reefer || s.plugs >= 1) && (!unit.adr || s.adr >= 1) && (!unit.project || s.project);
     if (fits) {
@@ -123,7 +124,7 @@ export function buildPlan({ units, sailings, now, cutoffMin = 90, contractShare 
       line(unit, { sailing, status: "confirmed", reasons: [`R-11 already confirmed on ${sailing} — not moved by a replan`] });
     } else {
       displaced.push(unit);
-      line(unit, { escalate: true, reasons: [`R-16 ${sailing} no longer has room after a capacity change — re-planned first and escalated`] });
+      line(unit, { escalate: true, reasons: [`R-16 ${sailing} no longer has room after a capacity change; retained units ranked by earliest confirmation, booking receipt, then unit ID — re-planned first and escalated`] });
     }
   }
 

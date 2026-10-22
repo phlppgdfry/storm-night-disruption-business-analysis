@@ -103,3 +103,7 @@ Companion cases on the same fictional operator: [late booking amendments](https:
 - **The allocation module** exists to prove the rules are precise enough to build and test — not to suggest that the analyst writes production code.
 - **Not interviewed:** the master and crew (out of scope), and customers who already left for a competitor.
 - **Not claimed:** experience running this change at a real operator. Built by one person, with AI assistance; every decision and its reasoning is in the [decision log](docs/03-workshops/decision-log.md).
+
+## Execution and vessel-swap drill
+
+[Approval vs commit, partial failure, retry, required customer contact and financial decision](docs/10-go-live/execution-and-recovery.md). Try these controls in the recovery board; browser execution is a separate functional reference from the published 200-night simulation.

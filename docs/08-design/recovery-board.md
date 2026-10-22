@@ -101,3 +101,7 @@ Tested with the fresh-produce forwarder (S-09) and the haulier (S-10): the forwa
 ## What is not designed yet
 
 Mobile view for the duty manager on call (release 2), the storm report as a printable one-pager, and the Thames reroute offer (US-16).
+
+## Execution and vessel-swap drill
+
+[Approval vs commit, partial failure, retry, required customer contact and financial decision](../10-go-live/execution-and-recovery.md). Try these controls in the recovery board; browser execution is a separate functional reference from the published 200-night simulation.

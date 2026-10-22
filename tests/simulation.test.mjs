@@ -81,3 +81,15 @@ test("assumption ids are unique and numbered without gaps", () => {
   const ids = doc.assumptions.map((a) => a.id);
   ids.forEach((id, i) => assert.equal(id, `A-${String(i + 1).padStart(2, "0")}`));
 });
+
+test('execution faults delay certainty, charge recovery effort and never confirm rejected batches',()=>{
+ const args={storm,params:base,seed:3,mode:'tobe',record:true};
+ const failed=simulate({...args,execution:{batchFailureProbability:1,retryMinutes:120}});
+ assert.ok(failed.execution.failedBatches>0);assert.ok(failed.execution.retriedBatches>0);assert.ok(failed.execution.recoveryMinutes>0);
+ assert.ok(failed.unitLog.every(u=>!u.log.some(([,s])=>s==='confirmed')));
+ const delayed=simulate({...args,execution:{contactShare:1,contactMinutes:180}});
+ const healthy=simulate(args);assert.ok(delayed.certaintyP90H>healthy.certaintyP90H);assert.ok(delayed.agentHours>healthy.agentHours);
+ assert.deepEqual(delayed,simulate({...args,execution:{contactShare:1,contactMinutes:180}}));
+ for(const s of delayed.sailings) assert.ok((s.sailedLm??0)<=s.lm);
+ assert.throws(()=>simulate({...args,execution:{batchFailureProbability:2}}));
+});

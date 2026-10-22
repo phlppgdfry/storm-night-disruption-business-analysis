@@ -25,9 +25,15 @@ function insertSorted(list, item) {
   list.splice(lo, 0, item);
 }
 
-export function simulate({ storm, params: p, seed = 1, mode = "tobe", policy = "recommended", record = false }) {
+export function simulate({ storm, params: p, seed = 1, mode = "tobe", policy = "recommended", record = false, execution = {} }) {
   const { units: baseUnits, customers, sailings: baseSailings } = buildScenario(storm, p, seed);
   const r = rng(seed * 7919 + (mode === "asis" ? 17 : 29));
+  const fault = { batchFailureProbability:0, retryMinutes:30, contactShare:0, contactMinutes:0, retryEffortMinutes:5, ...execution };
+  if (![fault.batchFailureProbability,fault.contactShare].every(x=>Number.isFinite(x)&&x>=0&&x<=1) || ![fault.retryMinutes,fault.contactMinutes,fault.retryEffortMinutes].every(x=>Number.isFinite(x)&&x>=0) || fault.retryMinutes<1) throw new Error('Invalid execution assumptions');
+  // Separate deterministic stream keeps baseline freight and customer behaviour comparable.
+  const executionRng = rng(seed * 104729 + 71);
+  const retryAt = new Map(), contactReadyAt = new Map();
+  let failedBatches=0, retriedBatches=0, contactCount=0, recoveryMinutes=0;
   const cancelAt = storm.cancelDecisionAt;
   const endAt = storm.endAt;
   const cutoff = p.cutoffMin;
@@ -130,6 +136,26 @@ export function simulate({ storm, params: p, seed = 1, mode = "tobe", policy = "
     const free = openSailings(now).map((s) => ({ id: s.id, departs: s.departs, lm: s.free.lm, plugs: s.plugs - s.reefers, adr: s.adr - s.adrs, project: s.project }));
     const { lines } = buildPlan({ units: input, sailings: free, now, cutoffMin: cutoff, contractShare: p.contractShare, policy });
     let n = 0;
+    const blocked = new Set();
+    // Contact is a prerequisite of the whole target batch, just like commit rejection.
+    for (const ln of lines.filter(l=>l.sailing)) {
+      const u=unitById.get(ln.unitId);
+      if (!contactReadyAt.has(u.customer)) {
+        const contact=fault.contactShare>0 && executionRng.chance(fault.contactShare);
+        contactReadyAt.set(u.customer,now+(contact?Math.ceil(fault.contactMinutes):0));
+        if(contact) {contactCount++;recoveryMinutes+=fault.contactMinutes;kpi.agentMinutes+=fault.contactMinutes;}
+      }
+      if(contactReadyAt.get(u.customer)>now) blocked.add(ln.sailing);
+    }
+    for (const target of new Set(lines.filter(l=>l.sailing).map(l=>l.sailing))) {
+      if (blocked.has(target)) continue;
+      if ((retryAt.get(target) ?? 0) > now) { blocked.add(target); continue; }
+      if (retryAt.has(target)) retriedBatches++;
+      if (fault.batchFailureProbability > 0 && executionRng.chance(fault.batchFailureProbability)) {
+        retryAt.set(target,now+Math.ceil(fault.retryMinutes)); blocked.add(target);failedBatches++;
+        recoveryMinutes+=fault.retryEffortMinutes; kpi.agentMinutes+=fault.retryEffortMinutes;
+      } else retryAt.delete(target);
+    }
     for (const ln of lines) {
       const u = unitById.get(ln.unitId);
       if (ln.status === "hold-customs") {
@@ -137,6 +163,7 @@ export function simulate({ storm, params: p, seed = 1, mode = "tobe", policy = "
         continue;
       }
       if (ln.status !== "planned") continue;
+      if (blocked.has(ln.sailing)) continue;
       const s = sailings.find((x) => x.id === ln.sailing);
       attach(u, s, now, true);
       u.certainAt = now;
@@ -355,6 +382,7 @@ export function simulate({ storm, params: p, seed = 1, mode = "tobe", policy = "
 
   const result = {
     mode,
+    execution: { failedBatches, retriedBatches, contactCount, recoveryMinutes },
     policy: mode === "asis" ? "phones" : policy,
     seed,
     units: units.length,

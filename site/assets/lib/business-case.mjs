@@ -32,3 +32,11 @@ export function businessCase(asis, tobe, p) {
     shareNegative: savings.filter((s) => s < 0).length / savings.length,
   };
 }
+
+/** Annual event frequency at which NPV is zero, holding per-event saving and costs fixed. */
+export function breakEvenEvents(savingPerEvent, p) {
+  if (!(savingPerEvent > 0)) return Infinity;
+  let annuity = 0;
+  for (let y = 1; y <= p.years; y++) annuity += 1 / (1 + p.discountRate) ** y;
+  return (p.runCost + p.buildCost / annuity) / savingPerEvent;
+}

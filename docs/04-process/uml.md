@@ -25,8 +25,9 @@ sequenceDiagram
   RP-->>DM: plan proposed (board, classes, escalations)
   DM->>RP: override(unit, sailing, reason)  [0..n]
   DM->>RP: approve(plan)
-  RP->>BP: rebook units (one transaction per sailing)
-  RP->>MSG: one message per customer, one text per driver contact
+  RP->>BP: rebook units (one transaction per connected source/target group)
+  BP-->>RP: committed booking IDs/revisions or batch refusal
+  RP->>MSG: queue messages for committed IDs only; no confirmation for failures
   MSG-->>C: new sailing / hold at origin until …
   loop every hour until no open units
     RP->>CB: pre-lodgement released?
@@ -54,7 +55,13 @@ stateDiagram-v2
   Held --> Stranded: pre-lodgement released
   Stranded --> Proposed: plan built
   Proposed --> Proposed: override (R-12)
-  Proposed --> Confirmed: plan approved
+  Proposed --> Approved: duty manager approves
+  Approved --> Executing: submit connected sailing batch
+  Executing --> Confirmed: booking commit succeeds
+  Executing --> CommitFailed: booking batch rejected
+  CommitFailed --> Proposed: replan failed lines
+  Confirmed --> RecoveryRequired: capacity reduction (R-16)
+  RecoveryRequired --> Proposed: replan and escalate; customer contact required
   Confirmed --> Confirmed: moved to an earlier sailing (release 2 only)
   Confirmed --> Stranded: no-show at departure
   Confirmed --> Sailed: departed

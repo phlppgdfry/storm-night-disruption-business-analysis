@@ -1,5 +1,6 @@
 // War room: replay (AS-IS vs TO-BE), the duty manager's recovery board, and the policy lab.
 // Everything is computed here, in the browser, by the same modules the tests and the build use.
+import { executePlan } from "./lib/execution.mjs";
 import { simulate } from "./lib/simulate.mjs";
 import { buildScenario } from "./lib/scenario.mjs";
 import { buildPlan, POLICIES, OVERRIDE_REASONS, RULES } from "./lib/allocate.mjs";
@@ -216,13 +217,22 @@ const board = (() => {
   const now = APPROVE_AT;
   const { units } = buildScenario(storm, P, SEED);
   const unitById = new Map(units.map((u) => [u.id, u]));
-  const sailings = storm.recovery;
+  const sailings = structuredClone(storm.recovery);
   let plan;
   let lineById;
+  let confirmed = new Map();
+  let executionStates = new Map();
+  const contactKeys = new Set();
+  let queuedMessages = [];
+  const status = (l) => {
+    if (l.reasons.some(r => r.startsWith("R-16"))) return executionStates.get(l.unitId) ?? "RECOVERY_REQUIRED";
+    return executionStates.get(l.unitId) ?? (confirmed.has(l.unitId) ? "CONFIRMED" : "PROPOSED");
+  };
 
   function compute() {
     const input = units.map((u) => ({ ...u, perishable: u.flagged, deadline: u.flagged ? u.deadline : null, customsOk: u.customsOk || u.customsFixAt <= now, availableAt: u.eta }));
-    plan = buildPlan({ units: input, sailings, now, cutoffMin: P.cutoffMin, contractShare: P.contractShare, policy: "recommended", overrides });
+    plan = buildPlan({ units: input.filter(u=>!confirmed.has(u.id)), sailings, now, cutoffMin: P.cutoffMin, contractShare: P.contractShare, policy: "recommended", overrides,
+      confirmed: [...confirmed].map(([id,b])=>({unit:input.find(u=>u.id===id),sailing:b.sailing,confirmedAt:b.confirmedAt})) });
     lineById = new Map(plan.lines.map((l) => [l.unitId, l]));
   }
 
@@ -257,10 +267,13 @@ const board = (() => {
       if (l.escalate) c.esc++;
     }
     $("#b-total").textContent = units.length;
-    $("#b-counts").innerHTML = `<span>${approved ? "Confirmed" : "Planned"} <b>${c.planned}</b></span><span>Held (customs) <b>${c.held}</b></span><span>Escalated <b>${c.esc}</b></span><span>No capacity yet <b>${c.none}</b></span><span>Overrides <b>${overrides.size}</b></span>`;
+    $("#b-counts").innerHTML = `<span>${approved ? "Committed" : "Proposed"} <b>${approved ? plan.lines.filter(l=>status(l)==="CONFIRMED").length : c.planned}</b></span><span>Held (customs) <b>${c.held}</b></span><span>Escalated <b>${c.esc}</b></span><span>No capacity yet <b>${c.none}</b></span><span>Overrides <b>${overrides.size}</b></span>`;
+    $("#b-execution").textContent = approved ? `Booking commits: ${plan.lines.filter(l=>status(l)==="CONFIRMED").length}. Failed: ${[...executionStates.values()].filter(s=>s==="COMMIT_FAILED").length}. Customer contact required: ${[...executionStates.values()].filter(s=>s==="CONTACT_REQUIRED").length}. Message lines queued (simulated): ${queuedMessages.length}.` : "Approval permits execution; only a successful booking commit confirms a unit.";
+    $("#b-retry").disabled = !approved;
+    $("#b-contact").disabled = !approved;
     const btn = $("#b-approve");
     btn.disabled = approved;
-    btn.textContent = approved ? `Approved ${fmt(now)}` : "Approve plan";
+    btn.textContent = approved ? `Approval recorded ${fmt(now)}` : "Approve plan";
   }
 
   function renderCap() {
@@ -333,7 +346,7 @@ const board = (() => {
     const lines = mine.map((l) => {
       const x = unitById.get(l.unitId);
       if (l.status === "hold-customs") return `  ${x.id}  held — we confirm once the UK import pre-lodgement is received`;
-      if (!l.sailing) return `  ${x.id}  we will confirm your sailing within the hour`;
+      if (!l.sailing || status(l) !== "CONFIRMED") return `  ${x.id}  awaiting a successful booking commit — no new sailing confirmed`;
       const s = sailings.find((y) => y.id === l.sailing);
       return `  ${x.id}  ${s.id.padEnd(6)} ${fmt(s.departs)}   arrive ${fmt(s.departs - 240)}–${fmt(s.departs - 60)}${l.escalate ? "  (we will call you: after deliver-by time)" : ""}`;
     });
@@ -359,9 +372,9 @@ const board = (() => {
       .map(([k, v]) => `<option value="${k}" ${overrides.get(u.id)?.reason === k ? "selected" : ""}>${k} ${esc(v)}</option>`)
       .join("");
     const atTerminal = u.eta <= now;
-    const driverText = !atTerminal && s ? `Tidewell: ${u.originalSailing} cancelled (storm). Unit ${u.id}: new sailing ${s.id} ${fmt(s.departs)}.\nArrive ${fmt(s.departs - 240)}–${fmt(s.departs - 60)}, not before. Terminal is full until then.` : null;
+    const driverText = !atTerminal && s && status(l) === "CONFIRMED" ? `Tidewell: ${u.originalSailing} cancelled (storm). Unit ${u.id}: new sailing ${s.id} ${fmt(s.departs)}.\nArrive ${fmt(s.departs - 240)}–${fmt(s.departs - 60)}, not before. Terminal is full until then.` : null;
     $("#detail").innerHTML = `
-      <div class="panel-h"><h2 class="mono">${u.id}</h2><span class="chip ${l.escalate ? "risk" : l.status === "hold-customs" ? "warn" : "ok"}">${l.status === "hold-customs" ? "held — customs" : l.sailing ? `${approved ? "confirmed" : "planned"} → ${l.sailing}` : "no capacity yet"}</span></div>
+      <div class="panel-h"><h2 class="mono">${u.id}</h2><span class="chip ${l.escalate ? "risk" : l.status === "hold-customs" ? "warn" : "ok"}">${l.status === "hold-customs" ? "held — customs" : l.sailing ? `${status(l)} → ${l.sailing}` : "no capacity yet"}</span></div>
       <div class="panel-b">
         <dl class="facts">
           <dt>Type</dt><dd>${u.type}${u.flagged ? " · perishable" : u.perishable ? ' · perishable <span class="chip warn">not flagged in the booking</span>' : ""} · ${u.lm} m</dd>
@@ -383,7 +396,7 @@ const board = (() => {
           </div>
           <p class="small" style="margin:6px 0 0">Hard rules (${["R-01", "R-02", "R-03", "R-04", "R-05", "R-13"].join(", ")}) still apply: an override that breaks one is refused and the reason is shown.</p>
         </details>
-        ${approved ? `<div class="msg"><div class="mh">Customer message (SCR-04) · sent ${fmt(now)}</div><div class="mb">${esc(customerMessage(u))}</div></div>${driverText ? `<div class="msg"><div class="mh">Driver text · sent ${fmt(now)}</div><div class="mb">${esc(driverText)}</div></div>` : `<p class="small">No driver text: the unit is already at the terminal.</p>`}` : `<p class="small" style="margin-top:12px">Messages are sent only after the duty manager approves the plan (D-02).</p>`}
+        ${approved ? `<div class="msg"><div class="mh">Customer message preview (SCR-04) · successful commits only; transport simulated</div><div class="mb">${esc(customerMessage(u))}</div></div>${driverText ? `<div class="msg"><div class="mh">Driver text preview · transport simulated</div><div class="mb">${esc(driverText)}</div></div>` : `<p class="small">No driver text: already at terminal or no committed new sailing.</p>`}` : `<p class="small" style="margin-top:12px">Messages are sent only after the duty manager approves the plan (D-02).</p>`}
         ${audit.length ? `<h3 style="font-size:14px;margin:12px 0 0">Audit</h3><ul class="audit">${audit.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
       </div>`;
     $("#ov-apply")?.addEventListener("click", () => override(u.id, $("#ov-s").value, $("#ov-r").value));
@@ -420,11 +433,36 @@ const board = (() => {
     renderDetail();
   }
 
-  $("#b-approve").addEventListener("click", () => {
-    approved = true;
-    audit.push(`${fmt(now)} plan approved by the duty manager · ${overrides.size} override(s)`);
-    refresh();
+  function execute() {
+    const failed = $("#b-failure").checked ? new Set([$("#b-sailing").value]) : new Set();
+    const contacted = new Set(plan.lines.filter(l=>contactKeys.has(`${l.unitId}:${l.sailing}`)).map(l=>l.unitId));
+    const result = executePlan({ now,lines:plan.lines, confirmed, failedSailings:failed, contacted});
+    const changed = new Set(result.messages.map(m=>m.unitId));
+    queuedMessages=queuedMessages.filter(m=>!changed.has(m.unitId));
+    confirmed=result.bookings; executionStates=result.states; queuedMessages.push(...result.messages);
+    audit.push(`${fmt(now)} duty manager approved execution: ${result.messages.length} new message line(s) queued; ${[...result.states.values()].filter(s=>s==="COMMIT_FAILED").length} failed booking line(s).`);
+    approved=true; refresh();
+  }
+  $("#b-approve").addEventListener("click", execute);
+  $("#b-retry").addEventListener("click", execute);
+  $("#b-contact").addEventListener("click",()=>{
+    for (const l of plan.lines) if(confirmed.has(l.unitId) && confirmed.get(l.unitId).sailing!==l.sailing && l.sailing) contactKeys.add(`${l.unitId}:${l.sailing}`);
+    audit.push(`${fmt(now)} simulated customer calls recorded for the currently proposed corrections; approve/retry to commit.`);
+    renderDetail(); $("#b-execution").textContent="Customer contact recorded for proposed corrections. Approve/retry to commit the plan.";
   });
+  $("#b-capacity").addEventListener("click",()=>{
+    const sailing=sailings.find(s=>s.id===$("#b-sailing").value);
+    const plugs=Number($("#b-plugs").value);
+    if(!Number.isInteger(plugs)||plugs<0||plugs>90){$("#b-execution").textContent="Enter an integer plug capacity from 0 to 90.";return;}
+    sailing.plugs=plugs; executionStates=new Map();
+    audit.push(`${fmt(now)} load planner changed ${sailing.id} to ${plugs} plugs. Duty manager must review displaced units, contact customers and approve execution.`);
+    refresh();
+    const displaced = new Set(plan.lines.filter(l=>l.reasons.some(r=>r.startsWith("R-16"))).map(l=>l.unitId));
+    queuedMessages=queuedMessages.filter(m=>!displaced.has(m.unitId));
+    renderHead();
+  });
+  $("#b-sailing").innerHTML=sailings.map(s=>`<option>${s.id}</option>`).join("");
+  $("#b-sailing").addEventListener("change",()=>{$("#b-plugs").value=sailings.find(s=>s.id===$("#b-sailing").value).plugs;});
 
   function ensure() {
     if (ready) return;

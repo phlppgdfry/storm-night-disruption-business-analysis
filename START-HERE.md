@@ -18,3 +18,7 @@ Questions worth asking me about this case:
 - Why does the duty manager approve the plan instead of the system sending it? ([D-02](docs/03-workshops/decision-log.md))
 - What would you check first if this went to a steering committee next week? ([riskiest assumptions](docs/06-simulation/business-case.md#the-riskiest-assumptions))
 - Where did your own rules fail, and what did you change? ([F-5 → R-16](docs/09-acceptance/storm-drill.md#triage))
+
+## Execution and vessel-swap drill
+
+[Approval vs commit, partial failure, retry, required customer contact and financial decision](docs/10-go-live/execution-and-recovery.md). Try these controls in the recovery board; browser execution is a separate functional reference from the published 200-night simulation.

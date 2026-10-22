@@ -18,3 +18,9 @@
 | **Traceability and quality** | Voice → pain → goal → KPI → rule → story → example/BAT → screen, enforced in CI; documents tested against the model | [traceability](docs/traceability.md) · [`check-trace.mjs`](scripts/check-trace.mjs) | — |
 | **Logistics domain (RoRo, terminal)** | Lane metres, plugs, ADR, deck, cut-off, customs pre-lodgement, hold at origin; glossary | [context](docs/02-discovery/context.md) | Shown: domain understanding from public knowledge. Not claimed: work experience at a shipping company |
 | **Excel / office tools** | Workbook with assumptions, simulation medians, business case with live formulas, policies, tornado | [`data/storm-night-business-case.xlsx`](data/storm-night-business-case.xlsx) | — |
+
+## Execution and vessel-swap drill
+
+[Approval vs commit, partial failure, retry, required customer contact and financial decision](docs/10-go-live/execution-and-recovery.md). Try these controls in the recovery board; browser execution is a separate functional reference from the published 200-night simulation.
+
+P1/P2 verification (2026-10-22): dependency-aware atomic execution, deterministic displacement order and 200 paired nights per execution-reliability scenario. See [execution contract](docs/10-go-live/execution-and-recovery.md) and [generated reliability results](docs/06-simulation/results.md#execution-reliability-stress-paired-200-nights).

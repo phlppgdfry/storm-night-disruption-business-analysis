@@ -65,3 +65,7 @@ The recovery plan only writes rebookings through the booking platform's normal i
 3. "Why does my competitor's trailer go first?" — explain the order: dangerous goods and oversized cargo where their slots are, perishables by deadline, waiting drivers, contract allotment, then booking order. Never discuss another customer's unit.
 4. "I need it earlier" — escalate to the duty manager with the reason; only they can override (reason codes OV-1 – OV-4).
 5. **Rule or bug?** If a plan line breaks a hard rule (a reefer on a sailing without a free plug, a unit planned on a sailing whose cut-off has passed), it is a bug: priority 1 to the on-call developer, and tell the duty manager.
+
+## Execution and vessel-swap drill
+
+[Approval vs commit, partial failure, retry, required customer contact and financial decision](execution-and-recovery.md). Try these controls in the recovery board; browser execution is a separate functional reference from the published 200-night simulation.

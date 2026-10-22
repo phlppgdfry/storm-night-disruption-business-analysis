@@ -53,6 +53,18 @@ Read with the [conflict resolution](../05-rules/conflicts.md): the recommended p
 
 Payback at P50: **12.9 months**. Median saving per event by line: perishables €28k, withdrawn units €22k, call handling €830.
 
+## Execution reliability stress (paired 200 nights)
+
+The base case assumes successful booking commits. These additional, illustrative scenarios re-run allocation with batch rejection, timed retries and customer-contact delays. Failed batches consume no capacity and confer no certainty. Replans retry at the first planning round at or after the retry time. Recovery effort is charged at the agent hourly cost; contacts are conservatively treated as occupied service time. AS-IS is unchanged; this is a TO-BE reliability stress, not observed evidence or a probability forecast.
+
+| Scenario | P90 certainty hours (median) | Certainty gain vs AS-IS hours (paired median) | Recovery hours (median) | Saving/event (median) | NPV (median) |
+|---|---|---|---|---|---|
+| No execution faults | 0.8 | 16.2 | 0 | €50,189 | €762,633 |
+| Degraded: 10% batch rejection; retry 30 min; 10% contacts × 5 min | 2.8 | 14.8 | 1.1 | €50,355 | €766,603 |
+| Severe: 40% batch rejection; retry 120 min; 30% contacts × 15 min | 5.8 | 11.1 | 9.8 | €51,319 | €789,705 |
+
+Full scenario inputs and P10/P50/P90 outcomes are in site/data/results.json → executionScenarios. Failures change allocation order and can incidentally reduce perishable losses in this simplified model; higher financial savings are not evidence that unreliable execution is preferable. Read certainty and recovery effort alongside cost. This stress does not model actual service queues, network timeout reconciliation, correlated outages, or mid-run vessel swaps; those require a calibrated operational pilot.
+
 ## When the assumptions themselves are wrong
 
 200 more runs, each drawing **every** assumption from a triangular distribution between its low, base and high value:

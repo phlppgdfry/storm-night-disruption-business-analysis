@@ -6,6 +6,374 @@
   "tornadoNights": 16
  },
  "showcaseSeed": 12,
+ "executionScenarios": [
+  {
+   "id": "healthy",
+   "label": "No execution faults",
+   "settings": {
+    "batchFailureProbability": 0,
+    "retryMinutes": 30,
+    "contactShare": 0,
+    "contactMinutes": 0,
+    "retryEffortMinutes": 5
+   },
+   "runs": 200,
+   "kpis": {
+    "certaintyP50H": {
+     "p10": 0.8,
+     "p50": 0.8,
+     "p90": 0.8
+    },
+    "certaintyP90H": {
+     "p10": 0.8,
+     "p50": 0.8,
+     "p90": 0.8
+    },
+    "certaintyContractP50H": {
+     "p10": 0.8,
+     "p50": 0.8,
+     "p90": 0.8
+    },
+    "perishablesLate": {
+     "p10": 6,
+     "p50": 10,
+     "p90": 13
+    },
+    "delayContractH": {
+     "p10": 19.2,
+     "p50": 19.8,
+     "p90": 20.3
+    },
+    "delayOtherH": {
+     "p10": 19.7,
+     "p50": 20.2,
+     "p90": 20.8
+    },
+    "delayOtherP95H": {
+     "p10": 30,
+     "p50": 30,
+     "p90": 30
+    },
+    "driverHours": {
+     "p10": 1651,
+     "p50": 1841,
+     "p90": 2048
+    },
+    "yardPeak": {
+     "p10": 618,
+     "p50": 636,
+     "p90": 662
+    },
+    "yardHoursOver": {
+     "p10": 0,
+     "p50": 0,
+     "p90": 1
+    },
+    "callsOffered": {
+     "p10": 15,
+     "p50": 20,
+     "p90": 25
+    },
+    "callsAbandoned": {
+     "p10": 0,
+     "p50": 0,
+     "p90": 0
+    },
+    "lateBumps": {
+     "p10": 0,
+     "p50": 0,
+     "p90": 0
+    },
+    "emptyLmWhileWaiting": {
+     "p10": 42,
+     "p50": 50,
+     "p90": 57
+    },
+    "withdrawn": {
+     "p10": 0,
+     "p50": 1,
+     "p90": 2
+    },
+    "costTotal": {
+     "p10": 15436,
+     "p50": 25059,
+     "p90": 33409
+    }
+   },
+   "businessCase": {
+    "runs": 200,
+    "perEvent": {
+     "p10": 34318,
+     "p50": 50189,
+     "p90": 63700
+    },
+    "perYear": {
+     "p10": 205907,
+     "p50": 301134,
+     "p90": 382199
+    },
+    "byLine": {
+     "perishables": 27500,
+     "calls": 830,
+     "withdrawn": 22260
+    },
+    "npv": {
+     "p10": 382419,
+     "p50": 762633,
+     "p90": 1086303
+    },
+    "paybackMonthsP50": 12.9,
+    "shareNegative": 0
+   },
+   "failedBatchesP50": 0,
+   "recoveryHoursP50": 0,
+   "certaintyGainHoursP50": 16.2
+  },
+  {
+   "id": "degraded",
+   "label": "Degraded: 10% batch rejection; retry 30 min; 10% contacts × 5 min",
+   "settings": {
+    "batchFailureProbability": 0.1,
+    "retryMinutes": 30,
+    "contactShare": 0.1,
+    "contactMinutes": 5,
+    "retryEffortMinutes": 5
+   },
+   "runs": 200,
+   "kpis": {
+    "certaintyP50H": {
+     "p10": 1.8,
+     "p50": 1.8,
+     "p90": 1.8
+    },
+    "certaintyP90H": {
+     "p10": 1.8,
+     "p50": 2.8,
+     "p90": 2.8
+    },
+    "certaintyContractP50H": {
+     "p10": 1.8,
+     "p50": 1.8,
+     "p90": 1.8
+    },
+    "perishablesLate": {
+     "p10": 6,
+     "p50": 9,
+     "p90": 13
+    },
+    "delayContractH": {
+     "p10": 19.2,
+     "p50": 19.8,
+     "p90": 20.4
+    },
+    "delayOtherH": {
+     "p10": 19.7,
+     "p50": 20.2,
+     "p90": 20.8
+    },
+    "delayOtherP95H": {
+     "p10": 30,
+     "p50": 30,
+     "p90": 30
+    },
+    "driverHours": {
+     "p10": 1715,
+     "p50": 1932,
+     "p90": 2150
+    },
+    "yardPeak": {
+     "p10": 648,
+     "p50": 667,
+     "p90": 692
+    },
+    "yardHoursOver": {
+     "p10": 0,
+     "p50": 1,
+     "p90": 1
+    },
+    "callsOffered": {
+     "p10": 15,
+     "p50": 20,
+     "p90": 25
+    },
+    "callsAbandoned": {
+     "p10": 0,
+     "p50": 0,
+     "p90": 0
+    },
+    "lateBumps": {
+     "p10": 0,
+     "p50": 0,
+     "p90": 0
+    },
+    "emptyLmWhileWaiting": {
+     "p10": 41,
+     "p50": 49,
+     "p90": 56
+    },
+    "withdrawn": {
+     "p10": 0,
+     "p50": 1,
+     "p90": 2
+    },
+    "costTotal": {
+     "p10": 14948,
+     "p50": 23469,
+     "p90": 33525
+    }
+   },
+   "businessCase": {
+    "runs": 200,
+    "perEvent": {
+     "p10": 34722,
+     "p50": 50355,
+     "p90": 64669
+    },
+    "perYear": {
+     "p10": 208332,
+     "p50": 302128,
+     "p90": 388014
+    },
+    "byLine": {
+     "perishables": 27500,
+     "calls": 770,
+     "withdrawn": 22260
+    },
+    "npv": {
+     "p10": 392101,
+     "p50": 766603,
+     "p90": 1109517
+    },
+    "paybackMonthsP50": 12.8,
+    "shareNegative": 0
+   },
+   "failedBatchesP50": 2,
+   "recoveryHoursP50": 1.1,
+   "certaintyGainHoursP50": 14.8
+  },
+  {
+   "id": "severe",
+   "label": "Severe: 40% batch rejection; retry 120 min; 30% contacts × 15 min",
+   "settings": {
+    "batchFailureProbability": 0.4,
+    "retryMinutes": 120,
+    "contactShare": 0.3,
+    "contactMinutes": 15,
+    "retryEffortMinutes": 10
+   },
+   "runs": 200,
+   "kpis": {
+    "certaintyP50H": {
+     "p10": 1.8,
+     "p50": 1.8,
+     "p90": 3.8
+    },
+    "certaintyP90H": {
+     "p10": 3.8,
+     "p50": 5.8,
+     "p90": 9.8
+    },
+    "certaintyContractP50H": {
+     "p10": 1.8,
+     "p50": 1.8,
+     "p90": 3.8
+    },
+    "perishablesLate": {
+     "p10": 5,
+     "p50": 9,
+     "p90": 13
+    },
+    "delayContractH": {
+     "p10": 19.2,
+     "p50": 19.8,
+     "p90": 20.4
+    },
+    "delayOtherH": {
+     "p10": 19.7,
+     "p50": 20.2,
+     "p90": 20.8
+    },
+    "delayOtherP95H": {
+     "p10": 30,
+     "p50": 30,
+     "p90": 30
+    },
+    "driverHours": {
+     "p10": 1729,
+     "p50": 1980,
+     "p90": 2285
+    },
+    "yardPeak": {
+     "p10": 660,
+     "p50": 702,
+     "p90": 748
+    },
+    "yardHoursOver": {
+     "p10": 1,
+     "p50": 1,
+     "p90": 10.5
+    },
+    "callsOffered": {
+     "p10": 15,
+     "p50": 20,
+     "p90": 25
+    },
+    "callsAbandoned": {
+     "p10": 0,
+     "p50": 0,
+     "p90": 0
+    },
+    "lateBumps": {
+     "p10": 0,
+     "p50": 0,
+     "p90": 0
+    },
+    "emptyLmWhileWaiting": {
+     "p10": 41,
+     "p50": 51,
+     "p90": 69
+    },
+    "withdrawn": {
+     "p10": 0,
+     "p50": 1,
+     "p90": 8
+    },
+    "costTotal": {
+     "p10": 14390,
+     "p50": 23910,
+     "p90": 33965
+    }
+   },
+   "businessCase": {
+    "runs": 200,
+    "perEvent": {
+     "p10": 33643,
+     "p50": 51319,
+     "p90": 64269
+    },
+    "perYear": {
+     "p10": 201855,
+     "p50": 307915,
+     "p90": 385612
+    },
+    "byLine": {
+     "perishables": 30000,
+     "calls": 316,
+     "withdrawn": 21420
+    },
+    "npv": {
+     "p10": 366241,
+     "p50": 789705,
+     "p90": 1099930
+    },
+    "paybackMonthsP50": 12.5,
+    "shareNegative": 0.005
+   },
+   "failedBatchesP50": 11,
+   "recoveryHoursP50": 9.8,
+   "certaintyGainHoursP50": 11.1
+  }
+ ],
  "kpiLabels": {
   "certaintyP50H": "Hours until half of the stranded units have a confirmed sailing",
   "certaintyP90H": "Hours until 90% of the stranded units have a confirmed sailing",
